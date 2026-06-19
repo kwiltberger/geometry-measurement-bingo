@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometry Unit 1 Week 2 Measurement BINGO</title>
+  <style>
+    :root {
+      --navy:#0f2d44; --blue:#2f80a8; --lightblue:#f0f7fb; --green:#3ca65c;
+      --lightgreen:#eefaf1; --yellow:#f2b705; --lightyellow:#fff8e6; --gray:#f6f9fb;
+      --purple:#9c64a6; --lightpurple:#f3e5f5; --text:#1f2933;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--text); background:linear-gradient(180deg,#eef7fb 0%,#ffffff 60%); }
+    .wrap { max-width:1100px; margin:0 auto; padding:18px; }
+    header { background:var(--navy); color:white; border-radius:16px; padding:22px; box-shadow:0 8px 24px rgba(15,45,68,.18); }
+    header h1 { margin:0; font-size:32px; letter-spacing:.5px; }
+    header p { margin:8px 0 0; font-size:17px; }
+    .panel { background:white; border:1px solid #d6e6ef; border-left:7px solid var(--blue); border-radius:14px; padding:16px; margin:16px 0; box-shadow:0 4px 14px rgba(15,45,68,.08); }
+    .panel.green { border-left-color:var(--green); background:var(--lightgreen); }
+    .panel.yellow { border-left-color:var(--yellow); background:var(--lightyellow); }
+    .stats { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin:16px 0; }
+    .stat { background:white; border:1px solid #d6e6ef; border-radius:12px; padding:12px; text-align:center; }
+    .stat strong { display:block; font-size:24px; color:var(--navy); }
+    .bingo-card { background:white; border:3px solid var(--navy); border-radius:16px; padding:12px; box-shadow:0 8px 20px rgba(15,45,68,.16); }
+    .letters { display:grid; grid-template-columns: repeat(5, 1fr); gap:8px; margin-bottom:8px; }
+    .letters div { background:var(--navy); color:white; text-align:center; font-weight:800; font-size:26px; border-radius:10px; padding:8px; }
+    .grid { display:grid; grid-template-columns: repeat(5, 1fr); gap:8px; }
+    .cell { min-height:110px; border:2px solid #d6e6ef; border-radius:12px; background:#f6f9fb; color:var(--navy); font-weight:700; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px; cursor:pointer; transition:.15s; position:relative; }
+    .cell:hover { transform:translateY(-2px); border-color:var(--blue); background:#eef8fc; }
+    .cell.solved { background:var(--lightgreen); border-color:var(--green); color:#1b5e2d; }
+    .cell.solved::after { content:'✓'; position:absolute; top:6px; right:10px; font-size:28px; color:var(--green); }
+    .cell.free { background:var(--lightyellow); border-color:var(--yellow); cursor:default; }
+    .cell.free::after { content:'★'; position:absolute; top:6px; right:10px; font-size:24px; color:#b8860b; }
+    .cell.locked { opacity:.62; }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    button, .btn { border:0; border-radius:10px; padding:11px 16px; background:var(--navy); color:white; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; }
+    button.secondary { background:var(--blue); }
+    button.warning { background:#8a5a00; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    dialog { border:0; border-radius:16px; max-width:650px; width:calc(100% - 28px); box-shadow:0 14px 50px rgba(0,0,0,.32); padding:0; }
+    dialog::backdrop { background:rgba(15,45,68,.55); }
+    .modal-head { background:var(--navy); color:white; padding:16px 18px; border-radius:16px 16px 0 0; }
+    .modal-head h2 { margin:0; font-size:22px; }
+    .modal-body { padding:18px; }
+    .question { background:var(--lightblue); border-left:6px solid var(--blue); padding:14px; border-radius:10px; margin-bottom:14px; font-size:18px; }
+    input[type="text"], textarea { width:100%; padding:12px; border:2px solid #d6e6ef; border-radius:10px; font-size:16px; font-family:Arial, sans-serif; }
+    textarea { min-height:90px; }
+    .feedback { margin-top:10px; padding:12px; border-radius:10px; display:none; }
+    .feedback.good { display:block; background:var(--lightgreen); border:1px solid var(--green); }
+    .feedback.bad { display:block; background:#fff0f0; border:1px solid #c0392b; }
+    .completion { display:none; background:white; border:3px solid var(--green); border-radius:16px; padding:20px; margin-top:18px; }
+    .completion h2 { color:var(--navy); margin-top:0; }
+    .name-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0; }
+    .hidden { display:none !important; }
+    @media (max-width:800px) {
+      .stats, .name-row { grid-template-columns:1fr 1fr; }
+      .cell { min-height:86px; font-size:13px; }
+      .letters div { font-size:22px; }
+    }
+    @media print {
+      body { background:white; }
+      header, .panel, .stats, .bingo-card, .controls, dialog { display:none !important; }
+      .completion { display:block !important; border:2px solid #000; box-shadow:none; }
+      .wrap { max-width:100%; padding:0; }
+      button { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Geometry Measurement BINGO</h1>
+      <p>Unit 1 Week 2 • Units, Conversions, Scale Drawings, Greatest Possible Error, and Percent Error</p>
+    </header>
+
+    <section class="panel">
+      <h2 style="margin-top:0;color:var(--navy);">How to Play</h2>
+      <p>Click a square to reveal a question. Solve it correctly to mark the square. Get <strong>5 in a row</strong> across, down, or diagonal to complete the BINGO challenge.</p>
+      <p>You may use notes, scratch paper, and a calculator. Answers are not case-sensitive. For percent answers, include or omit the percent sign.</p>
+    </section>
+
+    <section class="stats" aria-label="game stats">
+      <div class="stat"><span>Solved</span><strong id="solvedCount">1</strong></div>
+      <div class="stat"><span>Attempts</span><strong id="attemptCount">0</strong></div>
+      <div class="stat"><span>BINGO</span><strong id="bingoStatus">No</strong></div>
+      <div class="stat"><span>Score</span><strong id="score">0%</strong></div>
+    </section>
+
+    <section class="bingo-card" aria-label="BINGO board">
+      <div class="letters"><div>B</div><div>I</div><div>N</div><div>G</div><div>O</div></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <div class="controls">
+      <button class="secondary" id="shuffleBtn">Shuffle Board</button>
+      <button class="warning" id="resetBtn">Reset Game</button>
+    </div>
+
+    <section class="completion" id="completion">
+      <h2>🎉 BINGO Complete!</h2>
+      <p><strong>Completion Code:</strong> <span id="code"></span></p>
+      <p><strong>Final Score:</strong> <span id="finalScore"></span></p>
+      <p><strong>Solved Squares:</strong> <span id="finalSolved"></span> out of 25</p>
+      <p><strong>Total Attempts:</strong> <span id="finalAttempts"></span></p>
+
+      <div class="name-row">
+        <div>
+          <label for="studentName"><strong>Student Name</strong></label>
+          <input id="studentName" type="text" placeholder="Type your name here" />
+        </div>
+        <div>
+          <label for="classPeriod"><strong>Class Period</strong></label>
+          <input id="classPeriod" type="text" placeholder="Type your class period here" />
+        </div>
+      </div>
+
+      <h3 style="color:var(--navy);">Reflection Questions</h3>
+      <p>Answer these before saving or printing your PDF.</p>
+      <label><strong>1. Which type of problem was easiest for you: conversions, scale drawings, greatest possible error, or percent error? Why?</strong></label>
+      <textarea placeholder="Type your answer here..."></textarea>
+      <label><strong>2. Which type of problem do you still need to practice? Explain.</strong></label>
+      <textarea placeholder="Type your answer here..."></textarea>
+      <label><strong>3. Why are units important when solving measurement problems?</strong></label>
+      <textarea placeholder="Type your answer here..."></textarea>
+
+      <div class="controls">
+        <button onclick="window.print()">Print / Save as PDF</button>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="questionDialog">
+    <div class="modal-head"><h2 id="modalTitle">Question</h2></div>
+    <div class="modal-body">
+      <div class="question" id="questionText"></div>
+      <label for="answerInput"><strong>Your Answer</strong></label>
+      <input id="answerInput" type="text" autocomplete="off" placeholder="Type your answer here" />
+      <div id="feedback" class="feedback"></div>
+      <div class="controls">
+        <button id="checkBtn">Check Answer</button>
+        <button class="secondary" id="closeBtn">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const questions = [
+      {cat:'Customary', q:'Convert 4 feet to inches.', answers:['48','48 inches','48 in']},
+      {cat:'Customary', q:'Convert 6 yards to feet.', answers:['18','18 feet','18 ft']},
+      {cat:'Customary', q:'Convert 2 miles to yards.', answers:['3520','3520 yards','3520 yd']},
+      {cat:'Customary', q:'Convert 36 inches to feet.', answers:['3','3 feet','3 ft']},
+      {cat:'Customary', q:'Convert 5 yards to inches.', answers:['180','180 inches','180 in']},
+      {cat:'Metric', q:'Convert 300 centimeters to meters.', answers:['3','3 meters','3 m']},
+      {cat:'Metric', q:'Convert 4 kilometers to meters.', answers:['4000','4000 meters','4000 m']},
+      {cat:'Metric', q:'Convert 25 millimeters to centimeters.', answers:['2.5','2.5 centimeters','2.5 cm']},
+      {cat:'Metric', q:'Convert 7 meters to centimeters.', answers:['700','700 centimeters','700 cm']},
+      {cat:'Metric', q:'Convert 1.2 kilometers to meters.', answers:['1200','1200 meters','1200 m']},
+      {cat:'Scale', q:'A map scale is 1 inch = 20 miles. Two cities are 3 inches apart. What is the actual distance?', answers:['60','60 miles','60 mi']},
+      {cat:'Scale', q:'A blueprint scale is 1 cm = 5 m. A wall is 4 cm long on the blueprint. What is the actual length?', answers:['20','20 meters','20 m']},
+      {cat:'Scale', q:'A model uses 1 inch = 8 feet. The model height is 6 inches. What is the actual height?', answers:['48','48 feet','48 ft']},
+      {cat:'Scale', q:'A map scale is 2 cm = 30 km. A route is 6 cm long. What is the actual distance?', answers:['90','90 kilometers','90 km']},
+      {cat:'Scale', q:'A drawing scale is 1 cm = 3 ft. A room is 9 cm long on the drawing. What is the actual length?', answers:['27','27 feet','27 ft']},
+      {cat:'Error', q:'A measurement is rounded to the nearest whole unit. What is the greatest possible error?', answers:['0.5','0.5 unit','0.5 units','1/2']},
+      {cat:'Error', q:'A measurement is rounded to the nearest tenth. What is the greatest possible error?', answers:['0.05','0.05 unit','0.05 units']},
+      {cat:'Error', q:'A measurement is rounded to the nearest hundredth. What is the greatest possible error?', answers:['0.005','0.005 unit','0.005 units']},
+      {cat:'Error', q:'A length is reported as 12 inches to the nearest inch. What is the greatest possible error?', answers:['0.5','0.5 inch','0.5 inches','1/2 inch']},
+      {cat:'Error', q:'A mass is reported as 8.4 kg to the nearest tenth. What is the greatest possible error?', answers:['0.05','0.05 kg','0.05 kilograms']},
+      {cat:'Percent Error', q:'Estimated value: 48. Actual value: 50. What is the percent error?', answers:['4','4%','4 percent']},
+      {cat:'Percent Error', q:'Estimated value: 95. Actual value: 100. What is the percent error?', answers:['5','5%','5 percent']},
+      {cat:'Percent Error', q:'Estimated value: 42. Actual value: 40. What is the percent error?', answers:['5','5%','5 percent']},
+      {cat:'Percent Error', q:'Estimated value: 18. Actual value: 20. What is the percent error?', answers:['10','10%','10 percent']}
+    ];
+
+    let board = [];
+    let solved = new Set([12]);
+    let attempts = 0;
+    let activeIndex = null;
+
+    const grid = document.getElementById('grid');
+    const dialog = document.getElementById('questionDialog');
+    const modalTitle = document.getElementById('modalTitle');
+    const questionText = document.getElementById('questionText');
+    const answerInput = document.getElementById('answerInput');
+    const feedback = document.getElementById('feedback');
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildBoard() {
+      const shuffled = shuffle(questions).slice(0,24);
+      board = [...shuffled.slice(0,12), {cat:'FREE', q:'FREE SPACE', answers:[]}, ...shuffled.slice(12)];
+      solved = new Set([12]);
+      attempts = 0;
+      render();
+      document.getElementById('completion').style.display = 'none';
+    }
+
+    function render() {
+      grid.innerHTML = '';
+      board.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'cell' + (solved.has(i) ? ' solved' : '') + (i===12 ? ' free' : '');
+        div.innerHTML = i===12 ? 'FREE<br>SPACE' : item.cat;
+        if (i !== 12) div.addEventListener('click', () => openQuestion(i));
+        grid.appendChild(div);
+      });
+      updateStats();
+    }
+
+    function openQuestion(i) {
+      activeIndex = i;
+      modalTitle.textContent = board[i].cat + ' Question';
+      questionText.textContent = board[i].q;
+      answerInput.value = '';
+      feedback.className = 'feedback';
+      feedback.textContent = '';
+      dialog.showModal();
+      setTimeout(() => answerInput.focus(), 100);
+    }
+
+    function normalize(s) {
+      return String(s).toLowerCase().trim().replace(/,/g,'').replace(/\s+/g,' ');
+    }
+
+    function checkAnswer() {
+      attempts++;
+      const user = normalize(answerInput.value);
+      const accepted = board[activeIndex].answers.map(normalize);
+      if (accepted.includes(user)) {
+        solved.add(activeIndex);
+        feedback.className = 'feedback good';
+        feedback.textContent = 'Correct! This square is now marked.';
+        render();
+        setTimeout(() => { dialog.close(); checkBingoCompletion(); }, 700);
+      } else {
+        feedback.className = 'feedback bad';
+        feedback.textContent = 'Not quite. Check your units and calculations, then try again.';
+        updateStats();
+      }
+    }
+
+    function bingoLines() {
+      const lines = [];
+      for (let r=0; r<5; r++) lines.push([0,1,2,3,4].map(c => r*5+c));
+      for (let c=0; c<5; c++) lines.push([0,1,2,3,4].map(r => r*5+c));
+      lines.push([0,6,12,18,24]);
+      lines.push([4,8,12,16,20]);
+      return lines;
+    }
+
+    function hasBingo() { return bingoLines().some(line => line.every(i => solved.has(i))); }
+
+    function updateStats() {
+      document.getElementById('solvedCount').textContent = solved.size;
+      document.getElementById('attemptCount').textContent = attempts;
+      document.getElementById('bingoStatus').textContent = hasBingo() ? 'Yes' : 'No';
+      const score = attempts === 0 ? 0 : Math.round(((solved.size - 1) / attempts) * 100);
+      document.getElementById('score').textContent = score + '%';
+    }
+
+    function checkBingoCompletion() {
+      if (!hasBingo()) return;
+      const score = attempts === 0 ? 0 : Math.round(((solved.size - 1) / attempts) * 100);
+      const code = 'MEASURE-' + solved.size + '-' + score + '-' + new Date().getDate();
+      document.getElementById('code').textContent = code;
+      document.getElementById('finalScore').textContent = score + '%';
+      document.getElementById('finalSolved').textContent = solved.size;
+      document.getElementById('finalAttempts').textContent = attempts;
+      document.getElementById('completion').style.display = 'block';
+      document.getElementById('completion').scrollIntoView({behavior:'smooth'});
+    }
+
+    document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+    document.getElementById('closeBtn').addEventListener('click', () => dialog.close());
+    answerInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+    document.getElementById('shuffleBtn').addEventListener('click', buildBoard);
+    document.getElementById('resetBtn').addEventListener('click', buildBoard);
+
+    buildBoard();
+  </script>
+</body>
+</html>
